@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Art Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+
+        .upload-area.has-file {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        #preview {
+            display: none;
+            width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin-top: 20px;
+            object-fit: contain;
+        }
+
+        #preview.show {
+            display: block;
+        }
+
+        .style-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .style-btn {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .style-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .style-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .style-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-download:hover:not(:disabled) {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-download:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+        }
+
+        #result.show {
+            display: block;
+        }
+
+        #resultImage {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .processing {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .processing.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .error-close {
+            float: right;
+            cursor: pointer;
+            font-weight: bold;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Dog Art</h1>
+        <p class="subtitle">Transform your dog's photo into stunning artwork</p>
+
+        <div class="error" id="error">
+            <span class="error-close" onclick="document.getElementById('error').classList.remove('show')">×</span>
+            <span id="errorText"></span>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">🐕</div>
+                <div class="upload-text">Click or drag your dog photo here</div>
+                <div class="upload-hint">JPEG or PNG, up to 5MB</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png">
+            <img id="preview" alt="Preview">
+        </div>
+
+        <div class="style-buttons">
+            <button class="style-btn" data-style="renaissance">🎭 Renaissance Oil</button>
+            <button class="style-btn" data-style="cubism">🔷 Cubism</button>
+            <button class="style-btn" data-style="graffiti">🎨 Street Art</button>
+            <button class="style-btn" data-style="watercolor">💧 Watercolor</button>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-generate" id="generateBtn" disabled>Generate Art</button>
+        </div>
+
+        <div class="processing" id="processing">
+            <div class="spinner"></div>
+            <div class="processing-text">Creating your dog art...</div>
+        </div>
+
+        <div id="result">
+            <img id="resultImage" alt="Generated Art">
+            <button class="btn btn-download" id="downloadBtn">Download PNG</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const generateBtn = document.getElementById('generateBtn');
+        const processing = document.getElementById('processing');
+        const result = document.getElementById('result');
+        const resultImage = document.getElementById('resultImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const styleBtns = document.querySelectorAll('.style-btn');
+        const errorDiv = document.getElementById('error');
+        const errorText = document.getElementById('errorText');
+
+        let selectedStyle = null;
+        let currentFile = null;
+        let generatedImageUrl = null;
+
+        // File upload handlers
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#764ba2';
+            uploadArea.style.background = '#f0f1ff';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.match('image/(jpeg|png)')) {
+                showError('Please upload a JPEG or PNG image');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File is too large. Max 5MB.');
+                return;
+            }
+
+            currentFile = file;
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.classList.add('show');
+                uploadArea.classList.add('has-file');
+                uploadArea.querySelector('.upload-text').textContent = file.name;
+                uploadArea.querySelector('.upload-hint').textContent = `${(file.size / 1024).toFixed(0)}KB`;
+                generateBtn.disabled = !selectedStyle;
+                errorDiv.classList.remove('show');
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // Style selection
+        styleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                styleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedStyle = btn.dataset.style;
+                generateBtn.disabled = !currentFile;
+                result.classList.remove('show');
+            });
+        });
+
+        // Generate art
+        generateBtn.addEventListener('click', async () => {
+            if (!currentFile || !selectedStyle) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64 = e.target.result.split(',')[1];
+
+                try {
+                    processing.classList.add('active');
+                    generateBtn.disabled = true;
+                    errorDiv.classList.remove('show');
+
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            image: base64,
+                            style: selectedStyle
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.error || `API error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    generatedImageUrl = data.imageUrl;
+
+                    resultImage.src = generatedImageUrl;
+                    resultImage.onload = () => {
+                        result.classList.add('show');
+                        processing.classList.remove('active');
+                    };
+
+                } catch (error) {
+                    console.error('Generation failed:', error);
+                    showError(`Failed to generate art: ${error.message}`);
+                    processing.classList.remove('active');
+                    generateBtn.disabled = !currentFile;
+                }
+            };
+
+            reader.readAsDataURL(currentFile);
+        });
+
+        // Download
+        downloadBtn.addEventListener('click', () => {
+            if (!generatedImageUrl) return;
+
+            const link = document.createElement('a');
+            link.href = generatedImageUrl;
+            link.download = `dog-art-${selectedStyle}-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorDiv.classList.add('show');
+        }
+    </script>
+</body>
+</html>

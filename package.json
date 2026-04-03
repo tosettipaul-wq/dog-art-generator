@@ -1,0 +1,16 @@
+{
+  "name": "dog-art-generator",
+  "version": "1.0.0",
+  "description": "Transform your dog's photo into stunning artwork",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Build complete'",
+    "start": "echo 'No server needed'"
+  },
+  "keywords": ["dog", "art", "generator", "ai"],
+  "author": "Paul Tosetti",
+  "license": "MIT",
+  "engines": {
+    "node": "18.x"
+  }
+}
